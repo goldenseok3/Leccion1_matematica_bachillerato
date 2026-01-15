@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Interactiva: Lógica Matemática - Escolaris</title>
+    <!-- Fuentes e Iconos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* --- 1. IDENTIDAD VISUAL ESCOLARIS --- */
+        :root {
+            --color-naranja: #db6015;
+            --color-amarillo: #f7be00;
+            --color-azul-oscuro: #244b5a;
+            --color-rojo: #993921;
+            --color-fondo: #f0f8ff;
+            --color-blanco: #ffffff;
+            --fuente-principal: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--fuente-principal);
+            background-color: var(--color-fondo);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden; /* Evita scrollbars externos */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        /* --- 2. CONTENEDOR PRINCIPAL (LA DIAPOSITIVA) --- */
+        #presentation-container {
+            width: 100%;
+            max-width: 1200px; /* Ancho máximo para pantallas grandes */
+            height: 90vh;      /* Ocupa el 90% de la altura de la ventana */
+            max-height: 720px;
+            background-color: var(--color-blanco);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(36, 75, 90, 0.2);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border-top: 8px solid var(--color-naranja);
+        }
+
+        /* --- 3. ESTILOS DE LAS DIAPOSITIVAS --- */
+        .slide {
+            display: none; /* Ocultas por defecto */
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+            padding: 40px 80px; /* Margen interno generoso */
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            overflow-y: auto; /* Permite scroll interno si el texto es muy largo en móviles */
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* --- 4. NAVEGACIÓN (FLECHAS) --- */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--color-naranja);
+            border: 2px solid var(--color-naranja);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .nav-btn:hover {
+            background: var(--color-naranja);
+            color: var(--color-blanco);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .prev-btn { left: 20px; }
+        .next-btn { right: 20px; }
+
+        .nav-btn.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* --- 5. TIPOGRAFÍA Y ELEMENTOS --- */
+        h1 {
+            font-size: 3.5rem;
+            color: var(--color-azul-oscuro);
+            margin-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            color: var(--color-azul-oscuro);
+            border-bottom: 3px solid var(--color-amarillo);
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            color: var(--color-rojo);
+            margin-bottom: 1rem;
+        }
+
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            color: #4a5568;
+        }
+
+        .highlight { color: var(--color-naranja); font-weight: bold; }
+
+        /* --- 6. COMPONENTES INTERACTIVOS Y LAYOUTS --- */
+        
+        /* Columnas */
+        .cols-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+            height: 100%;
+        }
+
+        /* Tarjetas */
+        .cards-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: var(--color-fondo);
+            border: 1px solid #cce3f5;
+            border-radius: 10px;
+            padding: 20px;
+            flex: 1;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .card:hover { transform: translateY(-5px); }
+        .card i { font-size: 2.5rem; color: var(--color-naranja); margin-bottom: 15px; }
+
+        /* Imágenes */
+        .img-box {
+            width: 100%;
+            height: 300px;
+            background-color: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* Tablas */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+        th { background: var(--color-azul-oscuro); color: white; padding: 15px; }
+        td { padding: 15px; border-bottom: 1px solid #eee; text-align: center; font-size: 1.1rem; }
+
+        /* Feedback Interactivo (Details/Summary) */
+        details {
+            background: #fff;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        summary {
+            font-weight: bold;
+            color: var(--color-azul-oscuro);
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        summary::after { content: '\f059'; font-family: 'Font Awesome 6 Free'; color: var(--color-amarillo); }
+        details[open] summary::after { content: '\f00c'; color: green; }
+        
+        .feedback-text {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #ccc;
+            color: var(--color-rojo);
+            font-weight: 500;
+        }
+        .correct { color: green; }
+
+        /* Listas personalizadas */
+        ul.check-list { list-style: none; }
+        ul.check-list li {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-left: 40px;
+        }
+        ul.check-list li::before {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            color: var(--color-amarillo);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        /* Responsive Móvil */
+        @media (max-width: 768px) {
+            .cols-2 { grid-template-columns: 1fr; gap: 20px; }
+            .slide { padding: 30px 40px; } /* Ajuste para flechas */
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+            .nav-btn { width: 40px; height: 40px; font-size: 18px; }
+            .cards-container { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="presentation-container">
+        
+        <!-- ================= DIAPOSITIVA 1: PORTADA ================= -->
+        <div class="slide active" id="slide-1">
+            <div style="text-align: center; display: flex; flex-direction: column; justify-content: center; height: 100%;">
+                <div style="font-size: 80px; color: var(--color-naranja); margin-bottom: 20px;">
+                    <i class="fa-solid fa-calculator"></i>
+                </div>
+                <h1>Lógica Matemática</h1>
+                <p style="font-size: 1.8rem; color: var(--color-azul-oscuro); margin-bottom: 10px;">Lección 1: Tablas de Verdad</p>
+                <div style="width: 100px; height: 4px; background: var(--color-amarillo); margin: 20px auto;"></div>
+                <p style="margin-top: 20px; font-weight: bold;">Bachillerato por Madurez - Escolaris</p>
+                <p style="font-size: 1rem; color: #666; margin-top: 40px;">¡Bienvenido! Aprender matemáticas aclara tu pensamiento.</p>
+            </div>
+        </div>
+
+        <!-- ================= DIAPOSITIVA 2: OBJETIVOS ================= -->
+        <div class="slide" id="slide-2">
+            <h2>Objetivos de Aprendizaje</h2>
+            <div class="cols-2">
+                <div>
+                    <ul class="check-list">
+                        <li><strong>Identificar</strong> qué es una proposición lógica y distinguirla de una frase común.</li>
+                        <li><strong>Construir</strong> tablas de verdad simples usando conectores lógicos.</li>
+                        <li><strong>Aplicar</strong> la lógica para resolver situaciones de la vida real.</li>
+                    </ul>
+                </div>
+                <div class="img-box">
+                    <img src="https://img.freepik.com/vector-gratis/ilustracion-concepto-analisis-datos_114360-994.jpg" alt="Ilustración de análisis lógico">
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= DIAPOSITIVA 3: ACTIVACIÓN ================= -->
+        <div class="slide" id="slide-3">
+            <h2>Activación: Lógica Cotidiana</h2>
+            <div class="cols-2">
+                <div>
+                    <p>Piensa en esta promesa de un político:</p>
+                    <blockquote style="background: #fff3cd; padding: 20px; border-left: 5px solid var(--color-amarillo); font-size: 1.3rem; margin: 20px 0;">
+                        "Si gano las elecciones, bajaré los impuestos."
+                    </blockquote>
+                    <p><strong>Pregunta:</strong> Si el político PIERDE las elecciones, ¿está obligado a bajar los impuestos?</p>
+                    
+                    <details>
+                        <summary>Clic para ver la respuesta lógica</summary>
+                        <div class="feedback-text correct">
+                            ¡No! En lógica, esto es una condicional. La promesa solo aplica si la primera parte (ganar) se cumple. Si pierde, no rompe su promesa haga lo que haga.
+                        </div>
+                    </details>
+                </div>
+                <div class="img-box">
+                    <img src="https://img.freepik.com/vector-gratis/gente-votando-elecciones_23-2148283307.jpg" alt="Votaciones">
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= DIAPOSITIVA 4: PALABRAS CLAVE ================= -->
+        <div class="slide" id="slide-4">
+            <h2>Conceptos Clave</h2>
+            <p>Antes de empezar, necesitamos definir nuestro "diccionario matemático".</p>
+            <div class="cards-container">
+                <div class="card">
+                    <i class="fa-solid fa-check-double"></i>
+                    <h3>Proposición</h3>
+                    <p>Una frase que solo puede ser <strong>Verdadera</strong> o <strong>Falsa</strong>. Nunca ambas.</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-link"></i>
+                    <h3>Conector</h3>
+                    <p>Palabras (Y, O, NO) que unen proposiciones simples como eslabones de una cadena.</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-table"></i>
+                    <h3>Tabla de Verdad</h3>
+                    <p>Un mapa que nos muestra todas las posibilidades de una combinación lógica.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= DIAPOSITIVA 5: CONTENIDO 1 ================= -->
+        <div class="slide" id="slide-5">
+            <h2>¿Es o no es una Proposición?</h2>
+            <div class="cols-2">
+                <div style="background: #e6fffa; padding: 30px; border-radius: 12px; border: 2px solid #38b2ac;">
+                    <h3 style="color: #234e52;"><i class="fa-solid fa-check-circle"></i> SÍ son proposiciones</h3>
+                    <p>Tienen valor de verdad:</p>
+                    <ul>
+                        <li>"Guatemala está en Centroamérica." (Verdadero)</li>
+                        <li>"El número 5 es par." (Falso)</li>
+                        <li>"Mañana es lunes." (Puede ser V o F)</li>
+                    </ul>
+                </div>
+                <div style="background: #fff5f5; padding: 30px; border-radius: 12px; border: 2px solid #fc8181;">
+                    <h3 style="color: #742a2a;"><i class="fa-solid fa-times-circle"></i> NO son proposiciones</h3>
+                    <p>No afirman nada:</p>
+                    <ul>
+                        <li>"¡Qué bonito día!" (Exclamación)</li>
+                        <li>"¿Qué hora es?" (Pregunta)</li>
+                        <li>"Lava los platos." (Orden)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= DIAPOSITIVA 6: TABLA DE CONECTORES ================= -->
+        <div class="slide" id="slide-6">
+            <h2>Los Símbolos Lógicos</h2>
+            <p>Memoriza estos símbolos, son el alfabeto de la lógica.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Símbolo</th>
+                        <th>Significado</th>
+                        <th>Ejemplo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Negación</strong></td>
+                        <td>~</td>
+                        <td>NO</td>
+                        <td><strong>No</strong> voy a salir.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Conjunción</strong></td>
+                        <td>∧</td>
+                        <td>Y</td>
+                        <td>Trabajo <strong>y</strong> estudio.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Disyunción</strong></td>
+                        <td>∨</td>
+                        <td>O</td>
+                        <td>Café <strong>o</strong> té.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Condicional</strong></td>
+                        <td>→</td>
+                        <td>Si... entonces</td>
+                        <td><strong>Si</strong> llueve, me mojo.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ================= DIAPOSITIVA 7: JUEGO / ACTIVIDAD ================= -->
+        <div class="slide" id="slide-7">
+            <h2>¡Ponte a prueba!</h2>
+            <p>Selecciona cuál de las siguientes opciones es una <strong>proposición válida</strong>.</p>
+            
+            <div style="display: grid; gap: 20px; margin-top: 30px;">
+                <!-- Opción 1 -->
+                <div style="border: 2px solid #ddd; padding: 15px; border-radius: 8px;">
+                    <details>
+                        <summary>A) ¡Ojalá gane la lotería!</summary>
+                        <div class="feedback-text">
+                            ❌ <strong>Incorrecto.</strong> Esto es un deseo. No podemos decir si es verdadero o falso ahora mismo.
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Opción 2 -->
+                <div style="border: 2px solid #ddd; padding: 15px; border-radius: 8px;">
+                    <details>
+                        <summary>B) 3 + 3 = 10</summary>
+                        <div class="feedback-text correct">
+                            ✅ <strong>¡Correcto!</strong> Aunque es matemáticamente falso, ES una proposición porque afirma algo que podemos juzgar como Falso.
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Opción 3 -->
+                <div style="border: 2px solid #ddd; padding: 15px; border-radius: 8px;">
+                    <details>
+                        <summary>C) ¿Dónde vives?</summary>
+                        <div class="feedback-text">
+                            ❌ <strong>Incorrecto.</strong> Las preguntas nunca son proposiciones lógicas.
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= DIAPOSITIVA 8: JUEGO TABLAS ================= -->
+        <div class="slide" id="slide-8">
+            <h2>Juego: La Verdad del "Y" (∧)</h2>
+            <p>Para que una frase con "Y" sea verdad, <strong>AMBAS</strong> partes deben ser ciertas. Completa la tabla mentalmente y verifica.</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tengo dinero</th>
+                        <th>Hay tienda abierta</th>
+                        <th>¿Compro dulces? (Y)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="color:green;">Verdadero</td>
+                        <td style="color:green;">Verdadero</td>
+                        <td>
+                            <details style="border:none;"><summary style="justify-content:center; background:#e2e8f0;">?</summary><span style="color:green; font-weight:bold;">Verdadero</span></details>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="color:green;">Verdadero</td>
+                        <td style="color:red;">Falso</td>
+                        <td>
+                            <details style="border:none;"><summary style="justify-content:center; background:#e2e8f0;">?</summary><span style="color:red; font-weight:bold;">Falso</span></details>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="color:red;">Falso</td>
+                        <td style="color:green;">Verdadero</td>
+                        <td>
+                            <details style="border:none;"><summary style="justify-content:center; background:#e2e8f0;">?</summary><span style="color:red; font-weight:bold;">Falso</span></details>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ================= DIAPOSITIVA 9: METACOGNICIÓN ================= -->
+        <div class="slide" id="slide-9">
+            <h2>Reflexión Final</h2>
+            <div class="cols-2">
+                <div>
+                    <h3 style="color: var(--color-azul-oscuro);">¿Qué aprendimos hoy?</h3>
+                    <p>La lógica nos ayuda a pensar con claridad y evitar errores en la comunicación.</p>
+                    <div style="background: var(--color-fondo); padding: 20px; border-radius: 10px; margin-top: 20px;">
+                        <p><strong>Pregúntate:</strong></p>
+                        <ul style="margin-left: 20px;">
+                            <li>¿Qué fue lo más fácil de entender?</li>
+                            <li>¿En qué situación de mi trabajo puedo usar la lógica?</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="img-box" style="background: transparent; box-shadow: none;">
+                    <i class="fa-solid fa-lightbulb" style="font-size: 150px; color: var(--color-amarillo);"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= DIAPOSITIVA 10: CIERRE ================= -->
+        <div class="slide" id="slide-10">
+            <div style="text-align: center; display: flex; flex-direction: column; justify-content: center; height: 100%;">
+                <i class="fa-solid fa-award" style="font-size: 100px; color: var(--color-amarillo); margin-bottom: 30px;"></i>
+                <h1>¡Felicidades!</h1>
+                <p style="font-size: 2rem; color: var(--color-azul-oscuro);">Has completado la Lección 1.</p>
+                <p>Estás listo para aprender a construir tablas más complejas.</p>
+                <div style="margin-top: 40px;">
+                    <button onclick="goToSlide(0)" style="padding: 15px 30px; background: var(--color-naranja); color: white; border: none; border-radius: 30px; font-size: 1.2rem; cursor: pointer;">
+                        <i class="fa-solid fa-rotate-right"></i> Repasar lección
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTONES DE NAVEGACIÓN -->
+        <button class="nav-btn prev-btn" onclick="changeSlide(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="nav-btn next-btn" onclick="changeSlide(1)"><i class="fa-solid fa-chevron-right"></i></button>
+
+    </div>
+
+    <script>
+        // --- LÓGICA DE NAVEGACIÓN ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const prevBtn = document.querySelector('.prev-btn');
+        const nextBtn = document.querySelector('.next-btn');
+
+        function showSlide(index) {
+            // Ocultar todas
+            slides.forEach(slide => slide.classList.remove('active'));
+            
+            // Mostrar actual
+            slides[index].classList.add('active');
+
+            // Actualizar estado botones
+            if (index === 0) {
+                prevBtn.classList.add('disabled');
+            } else {
+                prevBtn.classList.remove('disabled');
+            }
+
+            if (index === totalSlides - 1) {
+                nextBtn.classList.add('disabled');
+            } else {
+                nextBtn.classList.remove('disabled');
+            }
+        }
+
+        function changeSlide(direction) {
+            const newIndex = currentSlide + direction;
+            if (newIndex >= 0 && newIndex < totalSlides) {
+                currentSlide = newIndex;
+                showSlide(currentSlide);
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            showSlide(currentSlide);
+        }
+
+        // Iniciar
+        showSlide(0);
+
+        // Soporte Teclado (Flechas)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+        });
+    </script>
+</body>
+</html>
